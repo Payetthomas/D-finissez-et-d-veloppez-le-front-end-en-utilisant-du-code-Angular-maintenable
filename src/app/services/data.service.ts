@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
-import { Observable, map } from 'rxjs';
 import { Olympic } from '../models/olympic.model';
 
 export type LoadingStatus = 'loading' | 'loaded' | 'error';
@@ -30,16 +29,6 @@ export class DataService {
         this.statusState.set('error');
       },
     });
-  }
-
-  getOlympics(): Observable<Olympic[]> {
-    return this.http.get<Olympic[]>(this.olympicUrl);
-  }
-
-  getOlympicById(id: number): Observable<Olympic | undefined> {
-    return this.getOlympics().pipe(
-      map((olympics) => olympics.find((olympic) => olympic.id === id))
-    );
   }
 
   getTotalMedals(olympic: Olympic): number {

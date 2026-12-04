@@ -1,9 +1,8 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
 import { Olympic } from '../../models/olympic.model';
-import { DataService } from '../../services/data.service';
+import { DataService, LoadingStatus } from '../../services/data.service';
 import { CountryDetailComponent } from './country-detail.component';
 
 const ITALY: Olympic = {
@@ -18,18 +17,17 @@ const ITALY: Olympic = {
 describe('CountryDetailComponent', () => {
   let fixture: ComponentFixture<CountryDetailComponent>;
   let component: CountryDetailComponent;
-  let dataService: jasmine.SpyObj<DataService>;
+  let router: Router;
+  const olympics = signal<Olympic[]>([]);
+  const status = signal<LoadingStatus>('loading');
+  const dataService = {
+    olympics,
+    status,
+    getTotalMedals: () => 56,
+    getTotalAthletes: () => 747,
+  };
 
-  async function setup(id: string, olympic: Olympic | undefined): Promise<Router> {
-    dataService = jasmine.createSpyObj<DataService>('DataService', [
-      'getOlympicById',
-      'getTotalMedals',
-      'getTotalAthletes',
-    ]);
-    dataService.getOlympicById.and.returnValue(of(olympic));
-    dataService.getTotalMedals.and.returnValue(56);
-    dataService.getTotalAthletes.and.returnValue(747);
-
+  async function setup(id: string): Promise<void> {
     await TestBed.configureTestingModule({
       declarations: [CountryDetailComponent],
       providers: [
@@ -40,26 +38,41 @@ describe('CountryDetailComponent', () => {
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
-    const router = TestBed.inject(Router);
+    router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     fixture = TestBed.createComponent(CountryDetailComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-    return router;
   }
 
-  it('should display the key figures of the country', async () => {
-    await setup('1', ITALY);
+  beforeEach(() => {
+    olympics.set([]);
+    status.set('loading');
+  });
 
-    expect(dataService.getOlympicById).toHaveBeenCalledWith(1);
-    expect(component.title).toBe('Italy');
-    expect(component.years).toEqual([2012, 2016]);
-    expect(component.medals).toEqual([28, 28]);
-    expect(component.indicators.map((indicator) => indicator.value)).toEqual([2, 56, 747]);
+  it('should display the key figures of the country', async () => {
+    await setup('1');
+    olympics.set([ITALY]);
+    status.set('loaded');
+    fixture.detectChanges();
+
+    expect(component.title()).toBe('Italy');
+    expect(component.years()).toEqual([2012, 2016]);
+    expect(component.medals()).toEqual([28, 28]);
+    expect(component.indicators().map((indicator) => indicator.value)).toEqual([2, 56, 747]);
+  });
+
+  it('should not redirect while the data is loading', async () => {
+    await setup('abc');
+    fixture.detectChanges();
+
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should redirect to not-found when the country does not exist', async () => {
-    const router = await setup('abc', undefined);
+    await setup('abc');
+    olympics.set([ITALY]);
+    status.set('loaded');
+    fixture.detectChanges();
 
     expect(router.navigate).toHaveBeenCalledWith(['/not-found']);
   });
