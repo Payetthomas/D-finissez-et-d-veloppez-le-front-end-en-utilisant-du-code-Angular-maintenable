@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { Olympic } from '../models/olympic.model';
+
+export type LoadingStatus = 'loading' | 'loaded' | 'error';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +11,26 @@ import { Olympic } from '../models/olympic.model';
 export class DataService {
   private readonly olympicUrl = './assets/mock/olympic.json';
 
+  private readonly olympicsState = signal<Olympic[]>([]);
+  readonly olympics = this.olympicsState.asReadonly();
+
+  private readonly statusState = signal<LoadingStatus>('loading');
+  readonly status = this.statusState.asReadonly();
+
   constructor(private http: HttpClient) {}
+
+  load(): void {
+    this.statusState.set('loading');
+    this.http.get<Olympic[]>(this.olympicUrl).subscribe({
+      next: (data) => {
+        this.olympicsState.set(data);
+        this.statusState.set('loaded');
+      },
+      error: () => {
+        this.statusState.set('error');
+      },
+    });
+  }
 
   getOlympics(): Observable<Olympic[]> {
     return this.http.get<Olympic[]>(this.olympicUrl);
