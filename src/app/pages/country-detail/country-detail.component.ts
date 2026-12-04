@@ -1,8 +1,6 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Indicator } from '../../models/indicator.model';
-import { Participation } from '../../models/participation.model';
 import { DataService } from '../../services/data.service';
 
 @Component({
@@ -10,50 +8,42 @@ import { DataService } from '../../services/data.service';
   templateUrl: './country-detail.component.html',
   styleUrl: './country-detail.component.scss',
 })
-export class CountryDetailComponent implements OnInit {
-  title = 'Country details';
-  indicators: Indicator[] = [];
-  participations: Participation[] = [];
-  years: number[] = [];
-  medals: number[] = [];
-  isLoading = true;
-  errorMessage = '';
+export class CountryDetailComponent {
+  private readonly id = Number(this.route.snapshot.paramMap.get('id'));
+
+  status = this.dataService.status;
+
+  olympic = computed(() => this.dataService.olympics().find((olympic) => olympic.id === this.id));
+
+  title = computed(() => this.olympic()?.country ?? 'Country details');
+
+  participations = computed(() => this.olympic()?.participations ?? []);
+
+  years = computed(() => this.participations().map((participation) => participation.year));
+
+  medals = computed(() => this.participations().map((participation) => participation.medalsCount));
+
+  indicators = computed<Indicator[]>(() => {
+    const olympic = this.olympic();
+    if (!olympic) {
+      return [];
+    }
+    return [
+      { label: 'Number of entries', value: olympic.participations.length },
+      { label: 'Total Number of medals', value: this.dataService.getTotalMedals(olympic) },
+      { label: 'Total Number of athletes', value: this.dataService.getTotalAthletes(olympic) },
+    ];
+  });
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private dataService: DataService,
-    private destroyRef: DestroyRef
-  ) {}
-
-  ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-
-    this.dataService
-      .getOlympicById(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (olympic) => {
-          if (!olympic) {
-            this.router.navigate(['/not-found']);
-            return;
-          }
-
-          this.title = olympic.country;
-          this.participations = olympic.participations;
-          this.years = olympic.participations.map((participation) => participation.year);
-          this.medals = olympic.participations.map((participation) => participation.medalsCount);
-          this.indicators = [
-            { label: 'Number of entries', value: olympic.participations.length },
-            { label: 'Total Number of medals', value: this.dataService.getTotalMedals(olympic) },
-            { label: 'Total Number of athletes', value: this.dataService.getTotalAthletes(olympic) },
-          ];
-          this.isLoading = false;
-        },
-        error: () => {
-          this.errorMessage = 'Unable to load the data for this country. Please go back to the dashboard.';
-          this.isLoading = false;
-        },
-      });
+    private dataService: DataService
+  ) {
+    effect(() => {
+      if (this.status() === 'loaded' && !this.olympic()) {
+        this.router.navigate(['/not-found']);
+      }
+    });
   }
 }

@@ -7,23 +7,23 @@
       select a country in the chart or in the list to see its details.
     </p>
   </div>
-  <app-header [title]="title" [indicators]="indicators"></app-header>
+  <app-header [title]="title" [indicators]="indicators()"></app-header>
 
-  @if (isLoading) {
+  @if (status() === 'loading') {
     <p class="state-message" role="status">Loading data…</p>
-  } @else if (errorMessage) {
+  } @else if (status() === 'error') {
     <div class="state-message state-message--error" role="alert">
-      <p>{{ errorMessage }}</p>
-      <button type="button" class="button" (click)="loadData()">Try again</button>
+      <p>Unable to load the Olympic data. Please try again.</p>
+      <button type="button" class="button" (click)="retry()">Try again</button>
     </div>
-  } @else if (summaries.length === 0) {
+  } @else if (summaries().length === 0) {
     <p class="state-message">No data available.</p>
   } @else {
     <div class="grid">
       <section class="col-main" aria-label="Pie chart of medals per country">
         <app-medals-pie-chart
-          [labels]="countries"
-          [values]="medals"
+          [labels]="countries()"
+          [values]="medals()"
           (countrySelected)="onCountrySelected($event)">
         </app-medals-pie-chart>
       </section>
@@ -31,7 +31,7 @@
       <section class="col-side">
         <h2 class="section-title">Countries</h2>
         <ul class="country-list">
-          @for (summary of summaries; track summary.id) {
+          @for (summary of summaries(); track summary.id) {
             <li>
               <a class="country-link" [routerLink]="['/country', summary.id]">
                 <span>{{ summary.country }}</span>
