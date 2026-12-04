@@ -25,10 +25,15 @@ export class DashboardComponent {
 
   medals = computed(() => this.summaries().map((summary) => summary.medals));
 
-  indicators = computed<Indicator[]>(() => [
-    { label: 'Number of countries', value: this.summaries().length },
-    { label: 'Number of JOs', value: this.dataService.getNumberOfJOs(this.dataService.olympics()) },
-  ]);
+  indicators = computed<Indicator[]>(() => {
+    if (this.status() !== 'loaded') {
+      return [];
+    }
+    return [
+      { label: 'Number of countries', value: this.summaries().length },
+      { label: 'Number of JOs', value: this.dataService.getNumberOfJOs(this.dataService.olympics()) },
+    ];
+  });
 
   constructor(private dataService: DataService, private router: Router) {}
 
