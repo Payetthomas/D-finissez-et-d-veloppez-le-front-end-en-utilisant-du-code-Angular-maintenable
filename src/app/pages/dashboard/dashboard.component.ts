@@ -1,7 +1,5 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import { CountrySummary } from '../../models/country-summary.model';
 import { Indicator } from '../../models/indicator.model';
 import { DataService } from '../../services/data.service';
 
@@ -10,56 +8,36 @@ import { DataService } from '../../services/data.service';
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent {
   title = 'Medals per Country';
-  indicators: Indicator[] = [];
-  summaries: CountrySummary[] = [];
-  countries: string[] = [];
-  medals: number[] = [];
-  isLoading = true;
-  errorMessage = '';
 
-  constructor(
-    private dataService: DataService,
-    private router: Router,
-    private destroyRef: DestroyRef
-  ) {}
+  status = this.dataService.status;
 
-  ngOnInit(): void {
-    this.loadData();
-  }
+  summaries = computed(() =>
+    this.dataService.olympics().map((olympic) => ({
+      id: olympic.id,
+      country: olympic.country,
+      medals: this.dataService.getTotalMedals(olympic),
+    }))
+  );
 
-  loadData(): void {
-    this.isLoading = true;
-    this.errorMessage = '';
+  countries = computed(() => this.summaries().map((summary) => summary.country));
 
-    this.dataService
-      .getOlympics()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (olympics) => {
-          this.summaries = olympics.map((olympic) => ({
-            id: olympic.id,
-            country: olympic.country,
-            medals: this.dataService.getTotalMedals(olympic),
-          }));
-          this.countries = this.summaries.map((summary) => summary.country);
-          this.medals = this.summaries.map((summary) => summary.medals);
-          this.indicators = [
-            { label: 'Number of countries', value: olympics.length },
-            { label: 'Number of JOs', value: this.dataService.getNumberOfJOs(olympics) },
-          ];
-          this.isLoading = false;
-        },
-        error: () => {
-          this.errorMessage = 'Unable to load the Olympic data. Please try again.';
-          this.isLoading = false;
-        },
-      });
+  medals = computed(() => this.summaries().map((summary) => summary.medals));
+
+  indicators = computed<Indicator[]>(() => [
+    { label: 'Number of countries', value: this.summaries().length },
+    { label: 'Number of JOs', value: this.dataService.getNumberOfJOs(this.dataService.olympics()) },
+  ]);
+
+  constructor(private dataService: DataService, private router: Router) {}
+
+  retry(): void {
+    this.dataService.load();
   }
 
   onCountrySelected(index: number): void {
-    const summary = this.summaries[index];
+    const summary = this.summaries()[index];
     if (summary) {
       this.router.navigate(['country', summary.id]);
     }
