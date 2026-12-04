@@ -147,7 +147,7 @@ Aujourd'hui, les données viennent d'un fichier JSON. Dans les prochains projets
 | HTTP et calculs dans les pages | `DataService` |
 | `any` partout | interfaces de `models/` |
 | Bloc titre + indicateurs dupliqué | `HeaderComponent` |
-| Crash si le pays n'existe pas | `getOlympicById` renvoie `Olympic \| undefined`, redirection vers `/not-found` |
+| Crash si le pays n'existe pas | le pays est cherché avec `find` (résultat `Olympic \| undefined`), redirection vers `/not-found` |
 | Route par nom de pays | `country/:id` |
 | Graphiques ciblés par id DOM, jamais détruits | `viewChild.required` + `chart.destroy()` |
 | `subscribe(next, error)` déprécié | `subscribe({ next, error })` |
@@ -164,6 +164,12 @@ Aujourd'hui, les données viennent d'un fichier JSON. Dans les prochains projets
 - **Texte introductif** et logo TéléSport sur le dashboard.
 - **Tests unitaires** : 14 tests (service, composants, pages) ; `npm run test:ci` les lance sans navigateur visible.
 - **Captures d'écran** desktop et mobile dans `docs/screenshots/`.
+
+## Données dans des signals (un seul appel)
+
+- `DataService` garde les pays dans un signal privé (`olympicsState`) et le statut de chargement (`statusState`) ; les pages lisent leurs versions `asReadonly()`.
+- `AppComponent` appelle `load()` une seule fois au démarrage : une seule requête HTTP pour toute l'application, au lieu d'une par page.
+- Les pages n'ont plus de `subscribe` : elles calculent leurs données avec `computed()` ; la page détail redirige vers `/not-found` avec un `effect()`, une fois les données chargées.
 
 ## Limites connues
 

@@ -44,6 +44,7 @@ Ouvrir ensuite `http://localhost:4200/`.
 
 - **`/` — dashboard** : texte introductif, nombre de pays et de JO, camembert des médailles par pays, liste des pays. Un clic sur une part du camembert ou sur un pays de la liste ouvre sa page de détail.
 - **`/country/:id` — détail d'un pays** : nombre de participations, total des médailles et des athlètes, courbe des médailles par édition, tableau des participations, bouton de retour.
+- **Un seul appel de données** : le JSON est chargé une fois au démarrage, puis partagé entre les pages via des signals.
 - **Responsive** : desktop (≥ 1200px), tablette (768–1199px) et mobile (≤ 767px).
 - **Accessibilité de base** : titres de page, descriptions textuelles des graphiques, navigation au clavier, focus visible.
 
