@@ -1,9 +1,8 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
 import { Olympic } from '../../models/olympic.model';
-import { DataService } from '../../services/data.service';
+import { DataService, LoadingStatus } from '../../services/data.service';
 import { DashboardComponent } from './dashboard.component';
 
 const OLYMPICS: Olympic[] = [
@@ -17,44 +16,54 @@ const OLYMPICS: Olympic[] = [
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let component: DashboardComponent;
-  let dataService: jasmine.SpyObj<DataService>;
+  const olympics = signal<Olympic[]>([]);
+  const status = signal<LoadingStatus>('loading');
+  const dataService = {
+    olympics,
+    status,
+    load: jasmine.createSpy('load'),
+    getTotalMedals: () => 28,
+    getNumberOfJOs: () => 1,
+  };
 
-  async function setup(): Promise<void> {
+  beforeEach(async () => {
+    olympics.set([]);
+    status.set('loading');
+    dataService.load.calls.reset();
+
     await TestBed.configureTestingModule({
       declarations: [DashboardComponent],
       providers: [provideRouter([]), { provide: DataService, useValue: dataService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-  }
-
-  beforeEach(() => {
-    dataService = jasmine.createSpyObj<DataService>('DataService', [
-      'getOlympics',
-      'getTotalMedals',
-      'getNumberOfJOs',
-    ]);
-    dataService.getTotalMedals.and.returnValue(28);
-    dataService.getNumberOfJOs.and.returnValue(1);
   });
 
-  it('should build the indicators and the country list', async () => {
-    dataService.getOlympics.and.returnValue(of(OLYMPICS));
-    await setup();
+  it('should show no indicator while loading', () => {
+    fixture.detectChanges();
 
-    expect(component.isLoading).toBeFalse();
-    expect(component.indicators).toEqual([
+    expect(component.indicators()).toEqual([]);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Loading data');
+  });
+
+  it('should build the indicators and the country list once loaded', () => {
+    olympics.set(OLYMPICS);
+    status.set('loaded');
+    fixture.detectChanges();
+
+    expect(component.indicators()).toEqual([
       { label: 'Number of countries', value: 1 },
       { label: 'Number of JOs', value: 1 },
     ]);
-    expect(component.summaries).toEqual([{ id: 1, country: 'Italy', medals: 28 }]);
+    expect(component.summaries()).toEqual([{ id: 1, country: 'Italy', medals: 28 }]);
   });
 
-  it('should navigate to the country page with its id', async () => {
-    dataService.getOlympics.and.returnValue(of(OLYMPICS));
-    await setup();
+  it('should navigate to the country page with its id', () => {
+    olympics.set(OLYMPICS);
+    status.set('loaded');
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
@@ -63,11 +72,13 @@ describe('DashboardComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['country', 1]);
   });
 
-  it('should display a clear message when loading fails', async () => {
-    dataService.getOlympics.and.returnValue(throwError(() => new Error('network')));
-    await setup();
+  it('should display a clear message and reload on "Try again"', () => {
+    status.set('error');
+    fixture.detectChanges();
 
-    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain('Unable to load the Olympic data');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Unable to load the Olympic data');
+    element.querySelector('button')?.click();
+    expect(dataService.load).toHaveBeenCalledTimes(1);
   });
 });

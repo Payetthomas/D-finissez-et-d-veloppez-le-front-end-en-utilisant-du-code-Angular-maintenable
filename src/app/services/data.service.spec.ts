@@ -34,23 +34,29 @@ describe('DataService', () => {
 
   afterEach(() => http.verify());
 
+  it('should start in the loading state with no data', () => {
+    expect(service.status()).toBe('loading');
+    expect(service.olympics()).toEqual([]);
+  });
+
+  it('should load the data with a single request and store it in the signal', () => {
+    service.load();
+    http.expectOne('./assets/mock/olympic.json').flush(OLYMPICS);
+
+    expect(service.status()).toBe('loaded');
+    expect(service.olympics().length).toBe(2);
+  });
+
+  it('should switch to the error state when the request fails', () => {
+    service.load();
+    http.expectOne('./assets/mock/olympic.json').flush('Not found', { status: 404, statusText: 'Not Found' });
+
+    expect(service.status()).toBe('error');
+  });
+
   it('should compute totals and the number of Olympic Games', () => {
     expect(service.getTotalMedals(OLYMPICS[0])).toBe(56);
     expect(service.getTotalAthletes(OLYMPICS[0])).toBe(747);
     expect(service.getNumberOfJOs(OLYMPICS)).toBe(3);
-  });
-
-  it('should return the country matching the id', () => {
-    let result: Olympic | undefined;
-    service.getOlympicById(2).subscribe((olympic) => (result = olympic));
-    http.expectOne('./assets/mock/olympic.json').flush(OLYMPICS);
-    expect(result?.country).toBe('Spain');
-  });
-
-  it('should return undefined for an unknown id', () => {
-    let result: Olympic | undefined = OLYMPICS[0];
-    service.getOlympicById(99).subscribe((olympic) => (result = olympic));
-    http.expectOne('./assets/mock/olympic.json').flush(OLYMPICS);
-    expect(result).toBeUndefined();
   });
 });
