@@ -1,35 +1,33 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { Olympic } from '../models/olympic.model';
+import { catchError, map, of } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 export type LoadingStatus = 'loading' | 'loaded' | 'error';
+
+interface OlympicsState {
+  status: LoadingStatus;
+  data: Olympic[];
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataService {
+  private readonly http = inject(HttpClient);
   private readonly olympicUrl = './assets/mock/olympic.json';
 
-  private readonly olympicsState = signal<Olympic[]>([]);
-  readonly olympics = this.olympicsState.asReadonly();
+  private readonly state = toSignal(this.http.get<Olympic[]>(this.olympicUrl).pipe(
+    map((data): OlympicsState => ({ status: 'loaded', data })),
+    catchError(() => of<OlympicsState>({ status: 'error', data: [] }))
+  ),
+  { initialValue: { status: 'loading', data: [] } as OlympicsState }
+);
 
-  private readonly statusState = signal<LoadingStatus>('loading');
-  readonly status = this.statusState.asReadonly();
 
-  constructor(private http: HttpClient) {}
-
-  load(): void {
-    this.statusState.set('loading');
-    this.http.get<Olympic[]>(this.olympicUrl).subscribe({
-      next: (data) => {
-        this.olympicsState.set(data);
-        this.statusState.set('loaded');
-      },
-      error: () => {
-        this.statusState.set('error');
-      },
-    });
-  }
+  readonly olympics = computed(() => this.state().data);
+  readonly status = computed(() => this.state().status);
 
   getTotalMedals(olympic: Olympic): number {
     return olympic.participations.reduce((total, p) => total + p.medalsCount, 0);

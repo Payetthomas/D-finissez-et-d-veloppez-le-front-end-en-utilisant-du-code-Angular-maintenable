@@ -37,10 +37,6 @@ export class DashboardComponent {
 
   constructor(private dataService: DataService, private router: Router) {}
 
-  retry(): void {
-    this.dataService.load();
-  }
-
   onCountrySelected(index: number): void {
     const summary = this.summaries()[index];
     if (summary) {

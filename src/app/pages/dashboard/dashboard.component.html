@@ -12,10 +12,9 @@
   @if (status() === 'loading') {
     <p class="state-message" role="status">Loading data…</p>
   } @else if (status() === 'error') {
-    <div class="state-message state-message--error" role="alert">
-      <p>Unable to load the Olympic data. Please try again.</p>
-      <button type="button" class="button" (click)="retry()">Try again</button>
-    </div>
+    <p class="state-message state-message--error" role="alert">
+      Unable to load the Olympic data. Please try again later.
+    </p>
   } @else if (summaries().length === 0) {
     <p class="state-message">No data available.</p>
   } @else {
