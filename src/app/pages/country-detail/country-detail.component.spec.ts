@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { Olympic } from '../../models/olympic.model';
@@ -29,13 +29,12 @@ describe('CountryDetailComponent', () => {
 
   async function setup(id: string): Promise<void> {
     await TestBed.configureTestingModule({
-      declarations: [CountryDetailComponent],
+      imports: [CountryDetailComponent],
       providers: [
         provideRouter([]),
         { provide: DataService, useValue: dataService },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id }) } } },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     router = TestBed.inject(Router);

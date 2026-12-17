@@ -1,12 +1,17 @@
-import { Component, computed } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { Indicator } from '../../models/indicator.model';
 import { DataService } from '../../services/data.service';
+import { MedalsPieChartComponent } from '../../components/medals-pie-chart/medals-pie-chart.component';
+import { HeaderComponent } from '../../components/header/header.component';
 
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
+  standalone: true, 
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MedalsPieChartComponent, RouterLink, HeaderComponent],
 })
 export class DashboardComponent {
   title = 'Medals per Country';
@@ -36,6 +41,10 @@ export class DashboardComponent {
   });
 
   constructor(private dataService: DataService, private router: Router) {}
+
+  retry(): void {
+    this.dataService.load();
+  }
 
   onCountrySelected(index: number): void {
     const summary = this.summaries()[index];

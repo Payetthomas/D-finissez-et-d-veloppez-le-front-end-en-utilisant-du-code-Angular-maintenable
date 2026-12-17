@@ -7,7 +7,7 @@ describe('MedalsPieChartComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MedalsPieChartComponent],
+      imports: [MedalsPieChartComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MedalsPieChartComponent);

@@ -6,6 +6,10 @@ import { DataService } from './services/data.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent  {
-  
+export class AppComponent implements OnInit {
+  constructor(private dataService: DataService) {}
+
+  ngOnInit(): void {
+    this.dataService.load();
+  }
 }

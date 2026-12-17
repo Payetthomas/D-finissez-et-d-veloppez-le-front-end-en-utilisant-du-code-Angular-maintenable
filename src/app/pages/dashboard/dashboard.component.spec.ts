@@ -32,7 +32,7 @@ describe('DashboardComponent', () => {
     dataService.load.calls.reset();
 
     await TestBed.configureTestingModule({
-      declarations: [DashboardComponent],
+      imports: [DashboardComponent],
       providers: [provideRouter([]), { provide: DataService, useValue: dataService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

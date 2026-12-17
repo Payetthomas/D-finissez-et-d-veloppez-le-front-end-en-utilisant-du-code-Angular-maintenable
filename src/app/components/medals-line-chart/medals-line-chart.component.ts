@@ -5,6 +5,7 @@ import Chart from 'chart.js/auto';
   selector: 'app-medals-line-chart',
   templateUrl: './medals-line-chart.component.html',
   styleUrls: ['./medals-line-chart.component.scss'],
+  standalone: true,
 })
 export class MedalsLineChartComponent implements AfterViewInit, OnDestroy {
   years = input<number[]>([]);

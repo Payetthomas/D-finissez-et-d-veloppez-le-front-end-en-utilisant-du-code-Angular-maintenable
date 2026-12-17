@@ -1,12 +1,16 @@
 import { Component, computed, effect } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Indicator } from '../../models/indicator.model';
 import { DataService } from '../../services/data.service';
+import { HeaderComponent } from '../../components/header/header.component';
+import { MedalsLineChartComponent } from '../../components/medals-line-chart/medals-line-chart.component';
 
 @Component({
   selector: 'app-country-detail',
   templateUrl: './country-detail.component.html',
   styleUrl: './country-detail.component.scss',
+  standalone: true,
+  imports: [HeaderComponent, MedalsLineChartComponent, RouterLink],
 })
 export class CountryDetailComponent {
   private readonly id = Number(this.route.snapshot.paramMap.get('id'));

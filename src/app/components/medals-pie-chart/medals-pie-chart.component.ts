@@ -7,6 +7,7 @@ const PIE_COLORS = ['#0b868f', '#adc3de', '#7a3c53', '#8f6263', '#ffa500', '#948
   selector: 'app-medals-pie-chart',
   templateUrl: './medals-pie-chart.component.html',
   styleUrls: ['./medals-pie-chart.component.scss'],
+  standalone: true,
 })
 export class MedalsPieChartComponent implements AfterViewInit, OnDestroy {
   labels = input<string[]>([]);
