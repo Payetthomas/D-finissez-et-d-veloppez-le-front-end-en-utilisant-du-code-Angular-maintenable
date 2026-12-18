@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Indicator } from '../../models/indicator.model';
 import { DecimalPipe } from '@angular/common';
 
@@ -7,6 +7,7 @@ import { DecimalPipe } from '@angular/common';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DecimalPipe],
 })
 export class HeaderComponent {
