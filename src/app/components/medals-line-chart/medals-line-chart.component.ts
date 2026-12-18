@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, ElementRef, input, OnDestroy, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, computed, ElementRef, input, OnDestroy, viewChild } from '@angular/core';
 import Chart from 'chart.js/auto';
 
 @Component({
@@ -6,6 +6,7 @@ import Chart from 'chart.js/auto';
   templateUrl: './medals-line-chart.component.html',
   styleUrls: ['./medals-line-chart.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MedalsLineChartComponent implements AfterViewInit, OnDestroy {
   years = input<number[]>([]);

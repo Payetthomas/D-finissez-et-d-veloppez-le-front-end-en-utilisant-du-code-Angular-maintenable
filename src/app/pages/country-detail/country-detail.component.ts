@@ -1,4 +1,4 @@
-import { Component, computed, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Indicator } from '../../models/indicator.model';
 import { DataService } from '../../services/data.service';
@@ -10,6 +10,7 @@ import { MedalsLineChartComponent } from '../../components/medals-line-chart/med
   templateUrl: './country-detail.component.html',
   styleUrl: './country-detail.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HeaderComponent, MedalsLineChartComponent, RouterLink],
 })
 export class CountryDetailComponent {
